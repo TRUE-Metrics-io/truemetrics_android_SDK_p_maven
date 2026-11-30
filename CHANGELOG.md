@@ -1,5 +1,63 @@
 # Changelog
 
+## 1.7.0
+
+### Breaking Changes
+
+- `SensorName` has a new value, `DEVICE_HEALTH`, and the SDK reports it by default. Kotlin code with a `when` over `SensorName` that covers every value and has no `else` branch no longer compiles until it handles the new one, and such code in a module built against an earlier version can fail at runtime when it meets the new value
+- `Configuration`, as returned by `getActiveConfig()` and `getActiveConfigFlow()`, can no longer be created or copied by the app: its constructor and `copy()` are no longer public. Its properties read as before. Code that creates or copies one has to read the values through `getActiveConfig()` or `getActiveConfigFlow()` instead; a module built against an earlier version that still does fails at runtime
+- When `deinitialize()` stops a recording, `RecordingStopped` and `Uninitialized` are reported at once. `observeSdkStatus()` delivers both. An app that collects `sdkStatus` instead may receive only `Uninitialized`, and should treat an `Uninitialized` that follows a recording as its end too
+- When the device is missing a permission the SDK needs, `AskForPermissions` is now reported right after `Initialized`, or right after `DelayedStart` when a start delay is configured, also when the app comes back to the foreground after Android refused to start the SDK's service. `observeSdkStatus()` delivers both. An app that collects `sdkStatus` instead, or starts observing after the SDK is ready, may receive only `AskForPermissions`; a configured delayed start still runs. An app that waits for `Initialized` before calling `startRecording()` or logging metadata should treat `AskForPermissions` as ready too, or call `startRecording()` without waiting: the request is held until the SDK is ready
+- If your app goes back from 1.7.0 to an earlier SDK version, readings recorded but not yet uploaded at that moment are discarded
+
+### New Features
+
+- A new `DEVICE_HEALTH` sensor records the device's condition while recording, once a minute by default: the app's CPU use, available and total memory and whether the system reports memory as low, the app's own memory use, the thermal status and headroom, the CPU frequency limits and the battery current. A value the device or its Android version does not provide is left empty
+- While recording, the SDK also notes when the screen turns on or off, a charger is connected or disconnected, battery saver is switched, or the thermal status changes. When the SDK is initialized it also notes basic device facts and why the app's previous process ended
+- How often device health is recorded is set in your Truemetrics configuration, at most every 10 seconds. It can also be switched off there, together with the screen, charger, battery saver and thermal notes
+- Battery readings now include the battery temperature in °C and the voltage in mV
+- On your request, Truemetrics can now start or stop recording on a device remotely, either once or held until the hold is lifted. While recording is held on, `stopRecording()` is ignored; while it is held off, `startRecording()` and the automatic start are ignored. This applies with every start delay setting, including the default where the app starts recording itself. `deinitialize()` always stops recording. A request reaches the device while the SDK is initialized, the next time it checks its configuration, usually within minutes and at most an hour later; one made while the app is not running takes effect at the next `init()`
+
+### Behaviour Changes
+
+- `observeSdkStatus()` now delivers every status in the order the SDK reported it, also when one status replaces another at once. An observer that was busy or paused receives the statuses it missed afterwards, oldest first, up to the last 17, so check `isRecordingInProgress()` before acting on one that may be out of date; one that stopped observing and started again receives only the current status. `sdkStatus` still holds only the latest status, so an app that collects it can miss a status that is replaced at once
+- A sensor can now be given its own upload period in your Truemetrics configuration, shorter than the regular one. Its readings are then uploaded on that cadence, separately from the regular batch and ahead of any backlog. Readings it could not send in time, for example while offline, go with the regular batch instead. In metadata-triggered mode only readings inside a metadata window are sent, as before. `getUploadStatistics()` counts these uploads too, so the count rises accordingly
+- When a sensor's own upload period is removed from the configuration, the sensor goes back to the regular upload period. In statistics-only mode the accelerometer, gyroscope and magnetometer always keep the regular upload period, because no raw readings are recorded for them there
+- `deinitialize()` no longer waits for the SDK's cleanup and is safe to call from the main thread. Recording stops and the SDK reports `Uninitialized` before it returns, and the remaining cleanup finishes in the background, usually within a few seconds. That cleanup is what saves the readings recorded up to the call and the end-of-session status events: an app that ends its own process right after `deinitialize()`, for example to restart after logout, loses them, and the session then looks as if the app was killed, so let the app run for a few seconds first. So that a stopped recording does not resume even if the app is killed right after the call, it saves one small setting to disk before it returns, which an app with StrictMode disk checks sees reported. An `init()` called in the meantime starts right away and waits for that cleanup by itself, for at most about 15 seconds. The SDK's notification can stay up for a few seconds after the call, until that cleanup has finished
+- Calling `init()` again while the SDK is running keeps the running session and does not apply a new configuration, also while Android is refusing to start the SDK's service. To switch configuration, call `deinitialize()` first. The exception is an `init()` made right after the first one, before the SDK's service has connected, for example from your first screen right after `Application.onCreate()`: it replaces the starting session, and its configuration is the one used. An `init()` made later, while the SDK is still loading its configuration, only takes the new API key and start delay
+- When Android cannot bind the SDK's service, for example when `init()` is called before the device has been unlocked for the first time after a restart, the SDK now reports `FOREGROUND_SERVICE_START_REFUSED` on `sdkStatus` and starts by itself the next time the app comes to the foreground. Earlier versions returned from `init()` without starting the SDK and without reporting anything
+- `logMetadata()` called right after `init()`, before the SDK has finished starting, is now logged once the SDK has started instead of being ignored. Metadata logged before `init()` is still not logged, and metadata logged while Android refuses to start the SDK's service can still be lost
+
+### Bug Fixes
+
+- Fixed uploads stopping when one sensor recorded more between two uploads than fits in one upload packet. The device also stayed busy until recording stopped
+- Fixed a hardware sensor staying silent for the rest of the recording after delivering only a reading or two when recording started
+- Fixed readings occasionally being uploaded twice when the system stopped an upload just as it finished
+- Fixed a device sending the same readings over and over, for example when its storage was full
+- Fixed the recording start status event occasionally missing from the data
+- Fixed uploads falling far behind the configured upload period when a large packet size limit is configured and readings keep arriving
+- Fixed raw GPS location readings being recorded repeatedly, with the same time, while the GPS had no new fix
+- Fixed battery readings on Android 13 and older starting only once the battery state next changed, so a recording on a fully charged, plugged-in device could have none
+- Fixed `getSensorStatistics()` reporting an actual frequency of 0 Hz and `BAD` quality for a sensor polled less than once every two seconds. The actual frequency is no longer rounded to whole hertz for any sensor, so it can show decimals, and a sensor running just below a quality band now reports the lower quality
+- Fixed recording starting anyway when `stopRecording()` was called after `startRecording()` while the SDK was still loading its configuration. The stop now cancels the pending start
+- Fixed the foreground notification staying up with nothing recording when a repeated `init()` was refused by Android just after an earlier one had started the service
+- Fixed location and battery readings occasionally continuing after recording was stopped, and orientation readings occasionally being recorded twice, when recording started just as the SDK finished initializing
+- Fixed sensors occasionally starting again right after recording was stopped, when a configuration update arrived at the same moment
+- Fixed a rare case where `deinitialize()` followed by `init()` on a background thread, while the SDK was still starting, kept recording with the previous configuration
+- Fixed a recording resuming at the next launch after `deinitialize()` was called before the SDK had finished starting, for example while Android was refusing to start its service. To recover from `FOREGROUND_SERVICE_START_REFUSED` without ending a recording, an app with no UI calls `init()` again instead of `deinitialize()` followed by `init()`
+- Fixed metadata events being lost when several were logged at the same moment, for example several deliveries confirmed together or events your app queued and sent once the SDK was ready. Only one of them reached your data
+- Fixed sensor readings pausing after the device clock was set back, and a burst of CPU use after it was set forward. Accelerometer, gyroscope and magnetometer statistics are not covered yet: they still pause after the clock is set back, until it reaches its earlier time again, and after it is set forward by several months they can keep the device busy for a long time without recording statistics
+- Fixed `stopRecording()` not stopping a recording that was started while the SDK was still starting up with a start delay configured. Sensors, including location, kept recording and uploading while the SDK reported the recording as stopped or as waiting for the delay
+- Fixed a rare case where `stopRecording()`, called while `startRecording()` was still starting on another thread, left the SDK recording after it reported the recording as stopped, and resumed recording at the next launch
+- Fixed a `startRecording()` or `stopRecording()` call made on a background thread just as the SDK finished starting being occasionally undone by an earlier call
+- Fixed recording not starting until the app came to the foreground, with the notification already shown, when `init()` was called again in the background on Android 14 or later with location allowed only while the app is in use
+- Fixed `setAllSensorsEnabled()` taking effect only at the next configuration refresh. It now applies at once, also to a recording in progress. While a permission the sensors need is missing, the call also reports `AskForPermissions`; the recording continues
+- Fixed `sensorInfo` showing the previous sensors and frequencies after your Truemetrics configuration changed during a recording
+- Fixed the app crashing when raw GNSS measurements or raw GPS location were enabled, for example with `setAllSensorsEnabled(true)`, on a device where the user allowed only approximate location or that has no GPS. The recording now continues without the ones the device refuses
+- Fixed a rare case where starting a recording while the device storage was full left the SDK reporting a recording with no sensor data, or ignoring the next `startRecording()` and `stopRecording()` calls
+- Fixed a rare case where a rejected API key was reported as `Uninitialized` instead of an authentication error, and a later `startRecording()` as a configuration error, when the app came to the foreground while the SDK was starting
+- Fixed very high memory use on the first start after updating from an SDK version earlier than 1.6.1 on a device in metadata-triggered mode with several days of unsent readings. On a device with little memory, Android could close the app
+
 ## 1.6.3
 
 ### Bug Fixes
