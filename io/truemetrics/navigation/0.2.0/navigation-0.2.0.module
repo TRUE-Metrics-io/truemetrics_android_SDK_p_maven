@@ -1,0 +1,368 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.truemetrics",
+    "module": "navigation",
+    "version": "0.2.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "publishedVariantPublishedApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.7.1"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity",
+          "version": {
+            "requires": "1.13.0"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.20"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "navigation-0.2.0.aar",
+          "url": "navigation-0.2.0.aar",
+          "size": 1437862,
+          "sha512": "6d31871621432b7df428dc8638015e7b153fdca2bb9224407a1348c679c5b4c410299fd4011a9567bb2b332d2d79c2fcc29614125c792b3e61666bdab12f1761",
+          "sha256": "96a7e7539bd0cb65b308211a161949316a98e65c3ac211541d60bc21061e809e",
+          "sha1": "b79cd1bb734b665cd6c095aec91a7778079f81a4",
+          "md5": "887f906cec2c807cf1bdcff67ae6d45e"
+        }
+      ]
+    },
+    {
+      "name": "publishedVariantPublishedRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-parcelize-runtime",
+          "version": {
+            "requires": "2.4.21"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "org.maplibre.navigation",
+          "module": "navigation-ui-android",
+          "version": {
+            "requires": "5.0.1"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "org.maplibre.gl",
+          "module": "android-sdk-opengl",
+          "version": {
+            "requires": "13.6.1"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.11.0"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.12.0"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "androidx.room",
+          "module": "room-runtime",
+          "version": {
+            "requires": "2.7.2"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "com.google.android.material",
+          "module": "material",
+          "version": {
+            "requires": "1.14.0"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity-compose",
+          "version": {
+            "requires": "1.13.0"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "com.jakewharton.timber",
+          "module": "timber",
+          "version": {
+            "requires": "5.0.1"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "com.google.android.gms",
+          "module": "play-services-location",
+          "version": {
+            "requires": "21.3.0"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "org.maplibre.gl",
+          "module": "android-sdk-turf",
+          "version": {
+            "requires": "6.0.1"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-runtime-ktx",
+          "version": {
+            "requires": "2.11.0"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.11.0"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.09.00"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ],
+          "attributes": {
+            "org.gradle.category": "platform"
+          }
+        },
+        {
+          "group": "androidx.compose.ui",
+          "module": "ui",
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "androidx.compose.foundation",
+          "module": "foundation",
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "androidx.compose.material3",
+          "module": "material3",
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-runtime-compose",
+          "version": {
+            "requires": "2.11.0"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.7.1"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity",
+          "version": {
+            "requires": "1.13.0"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.20"
+          },
+          "excludes": [
+            {
+              "group": "org.maplibre.gl",
+              "module": "android-sdk"
+            }
+          ]
+        }
+      ],
+      "files": [
+        {
+          "name": "navigation-0.2.0.aar",
+          "url": "navigation-0.2.0.aar",
+          "size": 1437862,
+          "sha512": "6d31871621432b7df428dc8638015e7b153fdca2bb9224407a1348c679c5b4c410299fd4011a9567bb2b332d2d79c2fcc29614125c792b3e61666bdab12f1761",
+          "sha256": "96a7e7539bd0cb65b308211a161949316a98e65c3ac211541d60bc21061e809e",
+          "sha1": "b79cd1bb734b665cd6c095aec91a7778079f81a4",
+          "md5": "887f906cec2c807cf1bdcff67ae6d45e"
+        }
+      ]
+    }
+  ]
+}
